@@ -114,11 +114,11 @@ class PermintaanController extends Controller
         Gate::authorize('view', $permintaan);
 
         $permintaan->load(['perangkatDaerah', 'pemohon', 'developer', 'lampiran', 'riwayat.user']);
-        $daftarDeveloper = $request->user()->peran === 'admin'
+        $developers = $request->user()->peran === 'admin'
             ? User::where('peran', 'developer')->orderBy('nama')->get(['id', 'nama'])
             : collect();
 
-        return view('permintaan.show', compact('permintaan', 'daftarDeveloper'));
+        return view('permintaan.show', compact('permintaan', 'developers'));
     }
 
     public function edit(Permintaan $permintaan): View

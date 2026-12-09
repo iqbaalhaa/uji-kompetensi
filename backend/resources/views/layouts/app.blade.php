@@ -97,6 +97,7 @@
   <script src="{{ asset('template/assets/js/fonts/custom-font.js') }}"></script>
   <script src="{{ asset('template/assets/js/pcoded.js') }}"></script>
   <script src="{{ asset('template/assets/js/plugins/feather.min.js') }}"></script>
+  <script src="{{ asset('js/app.js') }}"></script>
 
   <script>
     layout_change('light');

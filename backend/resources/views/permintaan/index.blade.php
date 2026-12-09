@@ -15,6 +15,11 @@
         </select>
         <input type="search" id="cari" class="form-control form-control-sm w-auto"
                placeholder="Cari nomor, judul, perangkat daerah" aria-label="Cari permintaan">
+        @can('create', App\Models\Permintaan::class)
+          <a href="{{ route('permintaan.create') }}" class="btn btn-primary btn-sm">
+            <i class="ti ti-file-plus"></i> Ajukan Permintaan
+          </a>
+        @endcan
       </div>
     </div>
     <div class="card-body">
