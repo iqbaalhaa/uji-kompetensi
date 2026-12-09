@@ -1,10 +1,14 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::middleware('guest')->group(function () {
+    Route::get('/', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
 });
 
-// HAPUS SETELAH UJI
-Route::get('/tes-layout', fn () => view('dashboard.index'));
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', fn () => view('dashboard.index'))->name('dashboard');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});

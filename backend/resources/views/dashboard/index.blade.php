@@ -1,16 +1,17 @@
 @extends('layouts.app')
 
-@section('title', 'Beranda')
+@section('title', 'Dashboard')
 
 @section('content')
   <div class="row">
     <div class="col-md-6">
       <div class="card">
-        <div class="card-header">
-          <h5>Kartu Contoh</h5>
-        </div>
         <div class="card-body">
-          <p class="mb-0">Layout template Mantis berhasil dimuat.</p>
+          <h5 class="mb-1">Selamat datang, {{ auth()->user()->nama }}</h5>
+          <p class="text-muted mb-0">
+            Peran: <span class="text-capitalize">{{ auth()->user()->peran }}</span>
+            &middot; {{ auth()->user()->perangkatDaerah->nama ?? '-' }}
+          </p>
         </div>
       </div>
     </div>
