@@ -2,6 +2,15 @@
 
 Perangkat daerah mengajukan permintaan pengembangan aplikasi, admin memverifikasi dan menyetujui, developer mengerjakan sampai selesai.
 
+Peserta: **Muhd Iqbal Hanafi**
+
+| Bagian | Teknologi |
+|---|---|
+| Backend | PHP 8.2+, Laravel 12 (12.76), Sanctum 4 |
+| Database | MySQL |
+| Web | HTML5, CSS3, JavaScript, Bootstrap 5 (template Mantis), simple-datatables |
+| Mobile | React Native 0.88, Expo SDK 58, TypeScript |
+
 | Folder | Isi |
 |---|---|
 | `backend/` | Aplikasi web dan REST API (Laravel 12, MySQL, Sanctum, template Mantis) |
@@ -21,17 +30,7 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Buat database MySQL kosong (misalnya `uji_kompetensi`), lalu sesuaikan `backend/.env`:
-
-```dotenv
-APP_TIMEZONE=Asia/Jakarta
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=uji_kompetensi
-DB_USERNAME=root
-DB_PASSWORD=
-```
+Buat database MySQL kosong bernama `uji_kompetensi`. `.env.example` sudah berisi pengaturan MySQL dan zona waktu Asia/Jakarta; sesuaikan `DB_USERNAME` dan `DB_PASSWORD` di `backend/.env` bila berbeda.
 
 Isi tabel dan data uji, lalu jalankan:
 
@@ -80,6 +79,8 @@ stateDiagram-v2
 Setiap perubahan tercatat di riwayat status, yang tidak dapat diubah atau dihapus lewat aplikasi.
 
 ## ERD
+
+Juga tersedia di [docs/erd.md](docs/erd.md). Tangkapan layar ada di [docs/screenshots/](docs/screenshots/).
 
 ```mermaid
 erDiagram
@@ -141,7 +142,17 @@ erDiagram
 
 ## REST API
 
-Autentikasi token Sanctum, berlaku 7 hari. Endpoint: `login`, `logout`, `me`, daftar dan detail permintaan, ajukan permintaan, dan ubah status.
+Autentikasi token Sanctum (Bearer), berlaku 7 hari.
+
+| Metode | Path | Auth | Keterangan |
+|---|---|---|---|
+| POST | `/api/login` | tidak | Mengembalikan token |
+| POST | `/api/logout` | ya | Mencabut token aktif |
+| GET | `/api/me` | ya | Profil pengguna |
+| GET | `/api/permintaan` | ya | Query opsional `status`, `page`, `per_page` |
+| GET | `/api/permintaan/{id}` | ya | Detail dengan riwayat |
+| POST | `/api/permintaan` | ya | Ajukan (operator), tambahan |
+| POST | `/api/permintaan/{id}/status` | ya | Ubah status (admin/developer), tambahan |
 
 - Rincian dan contoh curl: [docs/api.md](docs/api.md)
 - Koleksi Postman: [docs/postman_collection.json](docs/postman_collection.json)
@@ -150,7 +161,25 @@ Autentikasi token Sanctum, berlaku 7 hari. Endpoint: `login`, `logout`, `me`, da
 
 Petunjuk ada di [mobile/README.md](mobile/README.md). Jalankan backend dengan `php artisan serve --host=0.0.0.0 --port=8000` agar bisa dijangkau ponsel.
 
-**Status:** kode sudah ada, tetapi **APK belum berhasil dibangun** dan aplikasi belum dijalankan di emulator atau ponsel. Di Windows, build lokal dari folder yang dalam dapat gagal karena batas path 260 karakter; gunakan folder berpath pendek.
+**Mengubah alamat server (`BASE_URL`) tanpa build ulang:** buka **Pengaturan server** di layar masuk (atau **Menu > Pengaturan**), isi alamat, tekan **Uji koneksi**, lalu **Simpan**. Emulator: `http://10.0.2.2:8000/api`. Ponsel asli: `http://IP-laptop:8000/api` pada jaringan yang sama.
+
+Di Windows, build APK lokal dari folder yang dalam dapat gagal karena batas path 260 karakter; gunakan folder berpath pendek.
+
+## Log kejujuran
+
+**Berjalan** (diuji dengan skrip otomatis dan Edge headless di server lokal):
+
+- Login sesi, pembatasan hak akses per peran dan per perangkat daerah, penolakan manipulasi ID.
+- Ajukan, ubah, hapus permintaan, unggah lampiran, perpindahan status beserta riwayatnya.
+- Daftar permintaan dengan cari, urut, paginasi, dan filter status (fetch tanpa muat ulang).
+- Dashboard, data pengguna, dan data perangkat daerah; tampilan 360 px.
+- Lima endpoint wajib dan dua endpoint tambahan.
+
+**Belum atau gagal:**
+
+- APK belum berhasil dibangun di laptop (unduhan terputus, batas path Windows, RAM 8 GB tidak cukup).
+- Aplikasi mobile belum dijalankan di emulator atau ponsel; hanya lapisan layanan API yang diuji.
+- Instalasi di lingkungan penilai (Linux/Docker) belum diuji.
 
 ## Penggunaan AI
 
