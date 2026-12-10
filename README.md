@@ -174,6 +174,7 @@ Di Windows, build APK lokal dari folder yang dalam dapat gagal karena batas path
 - Daftar permintaan dengan cari, urut, paginasi, dan filter status (fetch tanpa muat ulang).
 - Dashboard, data pengguna, dan data perangkat daerah; tampilan 360 px.
 - Lima endpoint wajib dan dua endpoint tambahan.
+- Instalasi dari clone bersih (Windows) dan alur penuh pengajuan operator sampai diselesaikan developer.
 
 **Belum atau gagal:**
 
