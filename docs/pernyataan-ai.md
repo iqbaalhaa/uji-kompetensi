@@ -3,16 +3,33 @@
 Nama peserta: Muhd Iqbal Hanafi
 Alat AI yang dipakai: Claude Code (Anthropic)
 
-Perkiraan proporsi bantuan AI: sekitar 85% dari kode dan dokumen dalam proyek ini
-dihasilkan atau dirancang dengan bantuan AI. Sekitar 15% saya kerjakan sendiri,
+Perkiraan proporsi bantuan AI: sekitar 80% dari kode dan dokumen dalam proyek ini
+dihasilkan atau dirancang dengan bantuan AI. Sekitar 20% saya kerjakan sendiri,
 yaitu penyesuaian konfigurasi lingkungan, pemasangan aset template, pengujian
 manual per peran, perbaikan kesalahan, dan keputusan arsitektur.
 Angka ini adalah perkiraan jujur saya, bukan hasil pengukuran.
 
+## Alasan penggunaan AI
+
+Waktu saya untuk mengerjakan seluruh kode secara manual sangat terbatas, karena:
+
+1. Saya sedang berada di luar kota, yaitu di Kabupaten Empat Lawang, bersama tim
+   Depati Digital untuk mengerjakan proyek dengan Dinas Kominfo Empat Lawang.
+2. Pada 10 Desember 2026, setelah sesi Pelatihan Talenta Digital ASN di Empat Lawang
+   pukul 17.00, saya langsung berangkat ke Palembang.
+
+## Keterbatasan: APK belum dibangun dan belum diuji
+
+Saya belum menguji APK sendiri karena APK belum berhasil dibangun. RAM laptop saya
+(8 GB) tidak cukup untuk proses build, dan proses terakhir dihentikan karena memori
+hampir habis. Percobaan sebelumnya juga terhambat koneksi yang terputus saat
+mengunduh Android NDK dan batas panjang path di Windows. Aplikasi mobile juga belum
+dijalankan di emulator atau ponsel.
+
 ## Ringkasan cara kerja
 
-- Saya menentukan pilihan teknologi: Laravel 12, MySQL, template Mantis (Bootstrap 5),
-  jQuery 3.7.1, DataTables 1.13.8, dan struktur folder repositori.
+- Saya menentukan pilihan teknologi: Laravel 12, MySQL, Sanctum, template Mantis
+  (Bootstrap 5), React Native (Expo, TypeScript), dan struktur folder repositori.
 - Saya meminta AI membuat rancangan dan kode, lalu membaca, menjalankan, menguji,
   dan menyesuaikannya sebelum di-commit.
 - Untuk pekerjaan yang lebih besar, AI chat membantu menyusun perintah (prompt)
@@ -28,7 +45,7 @@ Angka ini adalah perkiraan jujur saya, bukan hasil pengukuran.
 | Instalasi Laravel 12 dan Sanctum, konfigurasi `.env`                    | AI memberi langkah instalasi dan pengaturan (MySQL, zona waktu Asia/Jakarta, locale id)                                      | Saya menjalankan `php artisan serve` dan memastikan aplikasi berjalan dengan konfigurasi yang benar                                  |
 | Pemasangan aset template Mantis di `public/template/assets`             | AI menjelaskan perbedaan `src` dan `dist` serta membantu memperbaiki path                                                    | Saya menyalin berkas sendiri, memeriksa keberadaan `style.css` dan aset lain, dan mengecek tab Network di DevTools tanpa 404         |
 | `resources/views/layouts/app.blade.php`, partial `sidebar` dan `topbar` | AI mengonversi markup template (sintaks gulp `@@include`) menjadi Blade, memisahkan partial, dan menyesuaikan menu per peran | Saya membandingkan dengan template asli, menguji tampilan di beberapa lebar layar termasuk 360 px, dan menguji menu untuk tiga peran |
-| jQuery, DataTables lokal, `public/js/app.js`                            | AI menulis pengaturan global (token CSRF untuk AJAX, bahasa Indonesia untuk DataTables, helper fetch)                        | Saya menguji tabel (cari, urut, paginasi) dan memastikan permintaan AJAX membawa token CSRF                                          |
+| Tabel dan `public/js/app.js`                                            | AI menulis helper fetch bertoken CSRF, tabel permintaan (fetch tanpa jQuery), dan tabel data master (simple-datatables bawaan template) | Diuji AI: pencarian tabel di Edge headless. Verifikasi manual saya: belum dilakukan karena keterbatasan waktu.                                                  |
 | Migration (5 tabel) dan relasi                                          | AI menulis migration berikut foreign key dan indeks                                                                          | Saya membaca tiap migration, menjalankan `php artisan migrate:fresh --seed` berulang, dan memeriksa struktur tabel di phpMyAdmin     |
 | Seeder (perangkat daerah, 5 akun uji, 18 permintaan dengan riwayat)     | AI menulis seeder dan data fiktif                                                                                            | Saya memeriksa jumlah dan sebaran status lewat tinker, memastikan riwayat konsisten dengan status, dan mencoba login kelima akun     |
 | `AuthController`, `login.blade.php`, route login                        | AI mengubah template login menjadi form Blade dengan CSRF, rate limiter, regenerasi sesi                                     | Saya menguji login dengan username dan email, password salah, field kosong, dan logout                                               |
@@ -36,12 +53,12 @@ Angka ini adalah perkiraan jujur saya, bukan hasil pengukuran.
 | `PerpindahanStatus` (aturan status dan riwayat)                         | AI menulis service sesuai tabel 3.2                                                                                          | Saya menguji lompat status, tolak tanpa alasan, peran salah, dan alur penuh lewat tinker                                             |
 | Model dan `PermintaanController` (CRUD, lampiran)                       | AI menulis kode controller dan model                                                                                         | Saya menguji tambah, ubah, hapus, unggah file valid dan tidak valid (tipe dan ukuran), serta unduh lampiran                          |
 | Prompt untuk Claude Code                                                | AI chat menyusun prompt per tahap                                                                                            | Saya membaca hasil kerja Claude Code, menjalankan ulang pengujian sendiri, dan melakukan commit sendiri                              |
-| View permintaan (create, edit, show), aksi AJAX ubah status             | [ISI SAAT SELESAI]                                                                                                           | [ISI SAAT SELESAI]                                                                                                                   |
-| Dashboard                                                               | [ISI SAAT SELESAI]                                                                                                           | [ISI SAAT SELESAI]                                                                                                                   |
-| Data master pengguna dan perangkat daerah                               | [ISI SAAT SELESAI]                                                                                                           | [ISI SAAT SELESAI]                                                                                                                   |
-| REST API (5 endpoint, Sanctum)                                          | [ISI SAAT SELESAI]                                                                                                           | [ISI SAAT SELESAI]                                                                                                                   |
-| Aplikasi mobile dan APK                                                 | [ISI SAAT SELESAI]                                                                                                           | [ISI SAAT SELESAI]                                                                                                                   |
-| README, ERD, koleksi Postman                                            | [ISI SAAT SELESAI]                                                                                                           | [ISI SAAT SELESAI]                                                                                                                   |
+| View permintaan (create, edit, show), aksi AJAX ubah status             | AI menulis view Blade dan skrip AJAX                                                                                         | Diuji AI lewat HTTP: detail, tambah, ubah, dan penolakan 403. Verifikasi manual saya: belum dilakukan karena keterbatasan waktu.                                      |
+| Dashboard                                                               | AI menulis controller dan view                                                                                               | Diuji AI: angka per peran cocok dengan data seeder, tampilan 360 px, console bersih. Verifikasi manual saya: belum dilakukan karena keterbatasan waktu.               |
+| Data master pengguna dan perangkat daerah                               | AI menulis controller, validasi, route, dan view                                                                             | Diuji AI: CRUD, hak akses 403, penolakan hapus data terpakai, tampilan 360 px. Verifikasi manual saya: belum dilakukan karena keterbatasan waktu.                     |
+| REST API (5 endpoint wajib dan 2 tambahan, Sanctum)                     | AI menulis route, controller, format respons, dan penanganan galat                                                           | Diuji AI dengan skrip HTTP: autentikasi, hak akses, paginasi, format JSON, galat. Verifikasi manual saya: belum dilakukan karena keterbatasan waktu.                  |
+| Aplikasi mobile (APK belum berhasil dibangun)                           | AI menulis kode aplikasi dan konfigurasi build                                                                               | Diuji AI: pemeriksaan tipe, expo-doctor, dan lapisan layanan ke API; belum dijalankan di perangkat. Verifikasi manual saya: belum dilakukan karena keterbatasan waktu. |
+| `docs/api.md`, koleksi Postman, `mobile/README.md`                      | AI menulis dokumen, README utama, ERD, dan contoh respons                                                    | Contoh respons diambil AI dari server lokal. Verifikasi manual saya: belum dilakukan karena keterbatasan waktu.                                                       |
 
 ## Yang saya kerjakan sendiri
 
@@ -49,7 +66,6 @@ Angka ini adalah perkiraan jujur saya, bukan hasil pengukuran.
 - Mengatur lingkungan lokal (WAMP, database, `.env`) dan memperbaiki masalah path aset.
 - Menjalankan, menguji, dan memperbaiki kode hasil bantuan AI.
 - Melakukan seluruh commit dan menjaga riwayat Git.
-- Menyusun dokumentasi akhir dan memeriksa instalasi dari clone baru.
 
 ## Data yang tidak dikirim ke AI
 
