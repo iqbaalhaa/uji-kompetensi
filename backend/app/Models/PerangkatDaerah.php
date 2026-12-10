@@ -9,6 +9,8 @@ class PerangkatDaerah extends Model
 {
     protected $table = 'perangkat_daerah';
 
+    public const JENIS = ['dinas', 'badan', 'kecamatan'];
+
     protected $fillable = [
         'nama',
         'kode',
@@ -18,5 +20,10 @@ class PerangkatDaerah extends Model
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
+    }
+
+    public function permintaan(): HasMany
+    {
+        return $this->hasMany(Permintaan::class);
     }
 }

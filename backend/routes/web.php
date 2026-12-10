@@ -1,11 +1,16 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PenggunaController;
+use App\Http\Controllers\PerangkatDaerahController;
 use App\Http\Controllers\PermintaanController;
 use Illuminate\Support\Facades\Route;
 
 Route::pattern('permintaan', '[0-9]+');
 Route::pattern('lampiran', '[0-9]+');
+Route::pattern('pengguna', '[0-9]+');
+Route::pattern('perangkatDaerah', '[0-9]+');
 
 Route::middleware('guest')->group(function () {
     Route::get('/', [AuthController::class, 'showLogin'])->name('login');
@@ -13,7 +18,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', fn () => view('dashboard.index'))->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::controller(PermintaanController::class)->group(function () {
@@ -32,5 +37,13 @@ Route::middleware('auth')->group(function () {
         Route::post('/permintaan/{permintaan}/status', 'ubahStatus')->name('permintaan.status');
         Route::post('/permintaan/{permintaan}/catatan', 'catatProgres')->name('permintaan.catatan');
         Route::get('/lampiran/{lampiran}', 'unduh')->name('lampiran.unduh');
+    });
+
+    // Data master
+    Route::middleware('peran:admin')->group(function () {
+        Route::resource('pengguna', PenggunaController::class)
+            ->parameters(['pengguna' => 'pengguna'])->except('show');
+        Route::resource('perangkat-daerah', PerangkatDaerahController::class)
+            ->parameters(['perangkat-daerah' => 'perangkatDaerah'])->except('show');
     });
 });

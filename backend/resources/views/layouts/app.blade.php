@@ -100,7 +100,7 @@
   <script src="{{ asset('js/app.js') }}"></script>
 
   <script>
-    layout_change('light');
+    // layout_change() sengaja tidak dipanggil: ia menimpa src logo dengan path relatif yang salah.
     change_box_container('false');
     layout_rtl_change('false');
     preset_change('preset-1');

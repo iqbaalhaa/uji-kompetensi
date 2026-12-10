@@ -1,0 +1,24 @@
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+*.tsbuildinfo
+npm-debug.*
+.env*.local
+.DS_Store
+
+# Hasil build Android (folder android/ sendiri boleh ikut Git)
+android/build
+android/.gradle
+android/app/build
+android/app/.cxx
+android/local.properties
+/ios
+
+# Kunci penandatanganan asli
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
