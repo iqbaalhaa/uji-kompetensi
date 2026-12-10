@@ -4,13 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Lampiran;
 use App\Models\Permintaan;
-use App\Models\RiwayatStatus;
 use App\Models\User;
+use App\Services\PengajuanPermintaan;
 use App\Services\PerpindahanStatus;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -21,11 +20,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PermintaanController extends Controller
 {
-    /** Kolom yang boleh diisi operator; status, pemohon, dan perangkat daerah tidak pernah diambil dari input. */
-    private const KOLOM_ISIAN = ['judul', 'jenis', 'deskripsi', 'target_tanggal'];
-
-    public function __construct(private PerpindahanStatus $perpindahan)
-    {
+    public function __construct(
+        private PerpindahanStatus $perpindahan,
+        private PengajuanPermintaan $pengajuan,
+    ) {
     }
 
     public function index(): View
@@ -73,37 +71,8 @@ class PermintaanController extends Controller
     {
         Gate::authorize('create', Permintaan::class);
         $data = $this->validasi($request);
-        $user = $request->user();
 
-        $permintaan = DB::transaction(function () use ($data, $user, $request) {
-            $awalan = 'REQ-'.now()->year.'-';
-            // Kunci baris bernomor tahun ini agar dua pengajuan bersamaan tidak mendapat nomor yang sama.
-            $terakhir = Permintaan::where('nomor', 'like', $awalan.'%')->orderByDesc('nomor')->lockForUpdate()->value('nomor');
-            $urut = $terakhir ? (int) substr($terakhir, strlen($awalan)) + 1 : 1;
-
-            $permintaan = Permintaan::create([
-                ...Arr::only($data, self::KOLOM_ISIAN),
-                'nomor' => $awalan.str_pad((string) $urut, 4, '0', STR_PAD_LEFT),
-                'status' => 'diajukan',
-                'perangkat_daerah_id' => $user->perangkat_daerah_id,
-                'pemohon_id' => $user->id,
-            ]);
-
-            RiwayatStatus::create([
-                'permintaan_id' => $permintaan->id,
-                'status_dari' => null,
-                'status_ke' => 'diajukan',
-                'user_id' => $user->id,
-                'catatan' => 'Permintaan diajukan.',
-                'waktu' => now(),
-            ]);
-
-            if ($request->hasFile('lampiran')) {
-                $this->simpanLampiran($permintaan, $request->file('lampiran'));
-            }
-
-            return $permintaan;
-        });
+        $permintaan = $this->pengajuan->ajukan($request->user(), $data, $request->file('lampiran'));
 
         return redirect()->route('permintaan.show', $permintaan)
             ->with('success', "Permintaan {$permintaan->nomor} berhasil diajukan.");
@@ -138,13 +107,13 @@ class PermintaanController extends Controller
             $p = Permintaan::whereKey($permintaan->id)->lockForUpdate()->firstOrFail();
             Gate::authorize('update', $p);
 
-            $p->update(Arr::only($data, self::KOLOM_ISIAN));
+            $p->update(Arr::only($data, PengajuanPermintaan::KOLOM_ISIAN));
 
             if (! $request->hasFile('lampiran')) {
                 return [];
             }
             $lama = $p->lampiran()->get();
-            $this->simpanLampiran($p, $request->file('lampiran'));
+            $this->pengajuan->simpanLampiran($p, $request->file('lampiran'));
             Lampiran::whereKey($lama->modelKeys())->delete();
 
             return $lama->pluck('path')->all();
@@ -214,41 +183,7 @@ class PermintaanController extends Controller
 
     private function validasi(Request $request): array
     {
-        return $request->validate([
-            'judul' => ['required', 'string', 'max:200'],
-            'jenis' => ['required', Rule::in(Permintaan::JENIS)],
-            'deskripsi' => ['required', 'string', 'max:5000'],
-            'target_tanggal' => ['nullable', 'date', 'after_or_equal:today'],
-            'lampiran' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:2048'],
-        ], [
-            'judul.required' => 'Judul wajib diisi.',
-            'judul.string' => 'Judul harus berupa teks.',
-            'judul.max' => 'Judul maksimal 200 karakter.',
-            'jenis.required' => 'Jenis permintaan wajib dipilih.',
-            'jenis.in' => 'Jenis permintaan tidak valid.',
-            'deskripsi.required' => 'Deskripsi wajib diisi.',
-            'deskripsi.string' => 'Deskripsi harus berupa teks.',
-            'deskripsi.max' => 'Deskripsi maksimal 5000 karakter.',
-            'target_tanggal.date' => 'Target tanggal tidak valid.',
-            'target_tanggal.after_or_equal' => 'Target tanggal tidak boleh sebelum hari ini.',
-            'lampiran.file' => 'Lampiran harus berupa berkas.',
-            'lampiran.uploaded' => 'Lampiran gagal diunggah. Pastikan ukurannya tidak melebihi 2 MB.',
-            'lampiran.mimes' => 'Lampiran harus berformat PDF, JPG, JPEG, atau PNG.',
-            'lampiran.max' => 'Ukuran lampiran maksimal 2 MB.',
-        ]);
-    }
-
-    /** Disimpan di disk 'local' (storage/app/private) dengan nama acak, tidak bisa diakses langsung dari web. */
-    private function simpanLampiran(Permintaan $permintaan, UploadedFile $berkas): void
-    {
-        $path = $berkas->store("lampiran/{$permintaan->id}", 'local');
-
-        $permintaan->lampiran()->create([
-            'nama_file' => mb_substr($berkas->getClientOriginalName(), 0, 255),
-            'path' => $path,
-            'ukuran' => $berkas->getSize(),
-            'tipe' => mb_substr((string) $berkas->getMimeType(), 0, 100),
-        ]);
+        return $request->validate(PengajuanPermintaan::aturan(), PengajuanPermintaan::PESAN);
     }
 
     private function berhasil(Request $request, string $pesan, array $tambahan = []): JsonResponse|RedirectResponse

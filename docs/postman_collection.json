@@ -1,0 +1,1178 @@
+{
+    "info": {
+        "name": "Pengelolaan Permintaan Pengembangan Aplikasi",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://127.0.0.1:8000"
+        },
+        {
+            "key": "token",
+            "value": ""
+        }
+    ],
+    "item": [
+        {
+            "name": "1. Login",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/login",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "login"
+                    ]
+                },
+                "auth": {
+                    "type": "noauth"
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"login\": \"admin\",\n    \"password\": \"Admin#2026\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "description": "Field \"login\" menerima username atau email. Token tersimpan otomatis ke variabel {{token}}."
+            },
+            "response": [
+                {
+                    "name": "200 - Berhasil",
+                    "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "login"
+                            ]
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"login\": \"admin\",\n    \"password\": \"Admin#2026\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "status": "OK",
+                    "code": 200,
+                    "_postman_previewlanguage": "json",
+                    "header": [
+                        {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ],
+                    "body": "{\n    \"success\": true,\n    \"message\": \"Berhasil masuk.\",\n    \"data\": {\n        \"token\": \"1|contoh-token\",\n        \"token_type\": \"Bearer\",\n        \"user\": {\n            \"id\": 1,\n            \"nama\": \"Administrator\",\n            \"username\": \"admin\",\n            \"email\": \"admin@contoh.test\",\n            \"peran\": \"admin\",\n            \"perangkat_daerah\": {\n                \"id\": 1,\n                \"nama\": \"Diskominfo\",\n                \"kode\": \"DISKOMINFO\"\n            }\n        }\n    }\n}"
+                },
+                {
+                    "name": "401 - Kata sandi salah",
+                    "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "login"
+                            ]
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"login\": \"admin\",\n    \"password\": \"salah\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "status": "Unauthorized",
+                    "code": 401,
+                    "_postman_previewlanguage": "json",
+                    "header": [
+                        {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ],
+                    "body": "{\n    \"success\": false,\n    \"message\": \"Username/email atau kata sandi salah.\"\n}"
+                },
+                {
+                    "name": "422 - Field kosong",
+                    "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "login"
+                            ]
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "[]",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "status": "Unprocessable Content",
+                    "code": 422,
+                    "_postman_previewlanguage": "json",
+                    "header": [
+                        {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ],
+                    "body": "{\n    \"success\": false,\n    \"message\": \"Data yang dikirim tidak valid.\",\n    \"errors\": {\n        \"login\": [\n            \"Username atau email wajib diisi.\"\n        ],\n        \"password\": [\n            \"Kata sandi wajib diisi.\"\n        ]\n    }\n}"
+                }
+            ],
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "if (pm.response.code === 200) {",
+                            "    pm.collectionVariables.set('token', pm.response.json().data.token);",
+                            "}"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "2. Profil saya",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/me",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "me"
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "description": ""
+            },
+            "response": [
+                {
+                    "name": "200 - Berhasil",
+                    "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "me"
+                            ]
+                        },
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{token}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "status": "OK",
+                    "code": 200,
+                    "_postman_previewlanguage": "json",
+                    "header": [
+                        {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ],
+                    "body": "{\n    \"success\": true,\n    \"message\": \"Data pengguna.\",\n    \"data\": {\n        \"id\": 1,\n        \"nama\": \"Administrator\",\n        \"username\": \"admin\",\n        \"email\": \"admin@contoh.test\",\n        \"peran\": \"admin\",\n        \"perangkat_daerah\": {\n            \"id\": 1,\n            \"nama\": \"Diskominfo\",\n            \"kode\": \"DISKOMINFO\"\n        }\n    }\n}"
+                },
+                {
+                    "name": "401 - Tanpa token",
+                    "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "me"
+                            ]
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "status": "Unauthorized",
+                    "code": 401,
+                    "_postman_previewlanguage": "json",
+                    "header": [
+                        {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ],
+                    "body": "{\n    \"success\": false,\n    \"message\": \"Token tidak ada, tidak valid, atau sudah kedaluwarsa.\"\n}"
+                }
+            ]
+        },
+        {
+            "name": "3. Daftar permintaan",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/permintaan?page=1&per_page=10",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "permintaan"
+                    ],
+                    "query": [
+                        {
+                            "key": "page",
+                            "value": "1"
+                        },
+                        {
+                            "key": "per_page",
+                            "value": "10"
+                        }
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "description": "Query opsional: status, page, per_page (1-100)."
+            },
+            "response": [
+                {
+                    "name": "200 - Berhasil",
+                    "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/permintaan?page=1&per_page=2",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "permintaan"
+                            ],
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "2"
+                                }
+                            ]
+                        },
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{token}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "status": "OK",
+                    "code": 200,
+                    "_postman_previewlanguage": "json",
+                    "header": [
+                        {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ],
+                    "body": "{\n    \"success\": true,\n    \"message\": \"Daftar permintaan.\",\n    \"data\": [\n        {\n            \"id\": 18,\n            \"nomor\": \"REQ-2026-0018\",\n            \"judul\": \"Fitur Statistik Kunjungan Website\",\n            \"jenis\": \"pengembangan_fitur\",\n            \"status\": \"selesai\",\n            \"prioritas\": \"rendah\",\n            \"perangkat_daerah\": \"Kecamatan Contoh B\",\n            \"target_tanggal\": \"2027-01-18\",\n            \"updated_at\": \"2026-11-22T17:15:00+07:00\"\n        },\n        {\n            \"id\": 17,\n            \"nomor\": \"REQ-2026-0017\",\n            \"judul\": \"Perbaikan Cetak Surat Keterangan\",\n            \"jenis\": \"perbaikan_bug\",\n            \"status\": \"selesai\",\n            \"prioritas\": \"tinggi\",\n            \"perangkat_daerah\": \"Dinas Contoh A\",\n            \"target_tanggal\": \"2027-01-17\",\n            \"updated_at\": \"2026-11-21T16:15:00+07:00\"\n        }\n    ],\n    \"meta\": {\n        \"page\": 1,\n        \"per_page\": 2,\n        \"total\": 18\n    }\n}"
+                },
+                {
+                    "name": "422 - Filter status tidak valid",
+                    "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/permintaan?status=ngawur",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "permintaan"
+                            ],
+                            "query": [
+                                {
+                                    "key": "status",
+                                    "value": "ngawur"
+                                }
+                            ]
+                        },
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{token}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "status": "Unprocessable Content",
+                    "code": 422,
+                    "_postman_previewlanguage": "json",
+                    "header": [
+                        {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ],
+                    "body": "{\n    \"success\": false,\n    \"message\": \"Data yang dikirim tidak valid.\",\n    \"errors\": {\n        \"status\": [\n            \"Status tidak valid.\"\n        ]\n    }\n}"
+                },
+                {
+                    "name": "401 - Tanpa token",
+                    "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/permintaan",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "permintaan"
+                            ]
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "status": "Unauthorized",
+                    "code": 401,
+                    "_postman_previewlanguage": "json",
+                    "header": [
+                        {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ],
+                    "body": "{\n    \"success\": false,\n    \"message\": \"Token tidak ada, tidak valid, atau sudah kedaluwarsa.\"\n}"
+                }
+            ]
+        },
+        {
+            "name": "4. Detail permintaan",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/permintaan/17",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "permintaan",
+                        "17"
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "description": ""
+            },
+            "response": [
+                {
+                    "name": "200 - Berhasil",
+                    "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/permintaan/17",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "permintaan",
+                                "17"
+                            ]
+                        },
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{token}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "status": "OK",
+                    "code": 200,
+                    "_postman_previewlanguage": "json",
+                    "header": [
+                        {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ],
+                    "body": "{\n    \"success\": true,\n    \"message\": \"Detail permintaan.\",\n    \"data\": {\n        \"id\": 17,\n        \"nomor\": \"REQ-2026-0017\",\n        \"judul\": \"Perbaikan Cetak Surat Keterangan\",\n        \"jenis\": \"perbaikan_bug\",\n        \"status\": \"selesai\",\n        \"prioritas\": \"tinggi\",\n        \"perangkat_daerah\": \"Dinas Contoh A\",\n        \"target_tanggal\": \"2027-01-17\",\n        \"updated_at\": \"2026-11-21T16:15:00+07:00\",\n        \"deskripsi\": \"Permintaan fiktif: Perbaikan Cetak Surat Keterangan. Diajukan untuk meningkatkan layanan perangkat daerah.\",\n        \"alasan_penolakan\": null,\n        \"pemohon\": {\n            \"id\": 4,\n            \"nama\": \"Operator Dinas\"\n        },\n        \"developer\": {\n            \"id\": 2,\n            \"nama\": \"Developer Satu\"\n        },\n        \"created_at\": \"2026-11-17T12:15:00+07:00\",\n        \"lampiran\": [],\n        \"riwayat\": [\n            {\n                \"id\": 44,\n                \"status_dari\": null,\n                \"status_ke\": \"diajukan\",\n                \"oleh\": {\n                    \"id\": 4,\n                    \"nama\": \"Operator Dinas\",\n                    \"peran\": \"operator\"\n                },\n                \"catatan\": \"Permintaan diajukan oleh operator perangkat daerah.\",\n                \"waktu\": \"2026-11-17T12:15:00+07:00\"\n            },\n            {\n                \"id\": 45,\n                \"status_dari\": \"diajukan\",\n                \"status_ke\": \"diverifikasi\",\n                \"oleh\": {\n                    \"id\": 1,\n                    \"nama\": \"Administrator\",\n                    \"peran\": \"admin\"\n                },\n                \"catatan\": \"Kelengkapan dokumen telah diverifikasi.\",\n                \"waktu\": \"2026-11-18T13:15:00+07:00\"\n            },\n            {\n                \"id\": 46,\n                \"status_dari\": \"diverifikasi\",\n                \"status_ke\": \"disetujui\",\n                \"oleh\": {\n                    \"id\": 1,\n                    \"nama\": \"Administrator\",\n                    \"peran\": \"admin\"\n                },\n                \"catatan\": \"Permintaan disetujui dan developer ditugaskan.\",\n                \"waktu\": \"2026-11-19T14:15:00+07:00\"\n            },\n            {\n                \"id\": 47,\n                \"status_dari\": \"disetujui\",\n                \"status_ke\": \"dikerjakan\",\n                \"oleh\": {\n                    \"id\": 2,\n                    \"nama\": \"Developer Satu\",\n                    \"peran\": \"developer\"\n                },\n                \"catatan\": \"Pengerjaan dimulai oleh developer.\",\n                \"waktu\": \"2026-11-20T15:15:00+07:00\"\n            },\n            {\n                \"id\": 48,\n                \"status_dari\": \"dikerjakan\",\n                \"status_ke\": \"selesai\",\n                \"oleh\": {\n                    \"id\": 2,\n                    \"nama\": \"Developer Satu\",\n                    \"peran\": \"developer\"\n                },\n                \"catatan\": \"Pengerjaan selesai dan siap digunakan.\",\n                \"waktu\": \"2026-11-21T16:15:00+07:00\"\n            }\n        ]\n    }\n}"
+                },
+                {
+                    "name": "403 - Milik perangkat daerah lain",
+                    "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/permintaan/18",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "permintaan",
+                                "18"
+                            ]
+                        },
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{token}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "status": "Forbidden",
+                    "code": 403,
+                    "_postman_previewlanguage": "json",
+                    "header": [
+                        {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ],
+                    "body": "{\n    \"success\": false,\n    \"message\": \"Anda tidak berhak mengakses data ini.\"\n}"
+                },
+                {
+                    "name": "404 - Tidak ditemukan",
+                    "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/permintaan/99999",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "permintaan",
+                                "99999"
+                            ]
+                        },
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{token}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "status": "Not Found",
+                    "code": 404,
+                    "_postman_previewlanguage": "json",
+                    "header": [
+                        {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ],
+                    "body": "{\n    \"success\": false,\n    \"message\": \"Data permintaan tidak ditemukan.\"\n}"
+                }
+            ]
+        },
+        {
+            "name": "5. Ajukan permintaan (operator)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/permintaan",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "permintaan"
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"judul\": \"Aplikasi Buku Tamu\",\n    \"jenis\": \"aplikasi_baru\",\n    \"deskripsi\": \"Pencatatan tamu kantor.\",\n    \"target_tanggal\": \"2027-03-01\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "description": "Login sebagai operator.dinas terlebih dahulu."
+            },
+            "response": [
+                {
+                    "name": "201 - Berhasil",
+                    "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/permintaan",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "permintaan"
+                            ]
+                        },
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{token}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"judul\": \"Aplikasi Buku Tamu\",\n    \"jenis\": \"aplikasi_baru\",\n    \"deskripsi\": \"Pencatatan tamu kantor.\",\n    \"target_tanggal\": \"2027-03-01\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "status": "Created",
+                    "code": 201,
+                    "_postman_previewlanguage": "json",
+                    "header": [
+                        {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ],
+                    "body": "{\n    \"success\": true,\n    \"message\": \"Permintaan REQ-2026-0019 berhasil diajukan.\",\n    \"data\": {\n        \"id\": 19,\n        \"nomor\": \"REQ-2026-0019\",\n        \"judul\": \"Aplikasi Buku Tamu\",\n        \"jenis\": \"aplikasi_baru\",\n        \"status\": \"diajukan\",\n        \"prioritas\": null,\n        \"perangkat_daerah\": \"Dinas Contoh A\",\n        \"target_tanggal\": \"2027-03-01\",\n        \"updated_at\": \"2026-12-10T18:19:08+07:00\",\n        \"deskripsi\": \"Pencatatan tamu kantor.\",\n        \"alasan_penolakan\": null,\n        \"pemohon\": {\n            \"id\": 4,\n            \"nama\": \"Operator Dinas\"\n        },\n        \"developer\": null,\n        \"created_at\": \"2026-12-10T18:19:08+07:00\",\n        \"lampiran\": [],\n        \"riwayat\": [\n            {\n                \"id\": 54,\n                \"status_dari\": null,\n                \"status_ke\": \"diajukan\",\n                \"oleh\": {\n                    \"id\": 4,\n                    \"nama\": \"Operator Dinas\",\n                    \"peran\": \"operator\"\n                },\n                \"catatan\": \"Permintaan diajukan.\",\n                \"waktu\": \"2026-12-10T18:19:08+07:00\"\n            }\n        ]\n    }\n}"
+                },
+                {
+                    "name": "403 - Bukan operator",
+                    "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/permintaan",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "permintaan"
+                            ]
+                        },
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{token}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"judul\": \"Aplikasi Buku Tamu\",\n    \"jenis\": \"aplikasi_baru\",\n    \"deskripsi\": \"Pencatatan tamu kantor.\",\n    \"target_tanggal\": \"2027-03-01\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "status": "Forbidden",
+                    "code": 403,
+                    "_postman_previewlanguage": "json",
+                    "header": [
+                        {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ],
+                    "body": "{\n    \"success\": false,\n    \"message\": \"Anda tidak berhak mengakses data ini.\"\n}"
+                },
+                {
+                    "name": "422 - Field kosong",
+                    "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/permintaan",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "permintaan"
+                            ]
+                        },
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{token}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "[]",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "status": "Unprocessable Content",
+                    "code": 422,
+                    "_postman_previewlanguage": "json",
+                    "header": [
+                        {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ],
+                    "body": "{\n    \"success\": false,\n    \"message\": \"Data yang dikirim tidak valid.\",\n    \"errors\": {\n        \"judul\": [\n            \"Judul wajib diisi.\"\n        ],\n        \"jenis\": [\n            \"Jenis permintaan wajib dipilih.\"\n        ],\n        \"deskripsi\": [\n            \"Deskripsi wajib diisi.\"\n        ]\n    }\n}"
+                }
+            ]
+        },
+        {
+            "name": "6. Ubah status",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/permintaan/19/status",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "permintaan",
+                        "19",
+                        "status"
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"status\": \"diverifikasi\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "description": "Admin: diverifikasi, ditolak (alasan_penolakan), disetujui (prioritas, developer_id). Developer: dikerjakan, selesai (catatan)."
+            },
+            "response": [
+                {
+                    "name": "200 - Berhasil",
+                    "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/permintaan/19/status",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "permintaan",
+                                "19",
+                                "status"
+                            ]
+                        },
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{token}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"status\": \"diverifikasi\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "status": "OK",
+                    "code": 200,
+                    "_postman_previewlanguage": "json",
+                    "header": [
+                        {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ],
+                    "body": "{\n    \"success\": true,\n    \"message\": \"Status permintaan REQ-2026-0019 berhasil diubah menjadi 'diverifikasi'.\",\n    \"data\": {\n        \"id\": 19,\n        \"nomor\": \"REQ-2026-0019\",\n        \"judul\": \"Aplikasi Buku Tamu\",\n        \"jenis\": \"aplikasi_baru\",\n        \"status\": \"diverifikasi\",\n        \"prioritas\": null,\n        \"perangkat_daerah\": \"Dinas Contoh A\",\n        \"target_tanggal\": \"2027-03-01\",\n        \"updated_at\": \"2026-12-10T18:19:08+07:00\",\n        \"deskripsi\": \"Pencatatan tamu kantor.\",\n        \"alasan_penolakan\": null,\n        \"pemohon\": {\n            \"id\": 4,\n            \"nama\": \"Operator Dinas\"\n        },\n        \"developer\": null,\n        \"created_at\": \"2026-12-10T18:19:08+07:00\",\n        \"lampiran\": [],\n        \"riwayat\": [\n            {\n                \"id\": 54,\n                \"status_dari\": null,\n                \"status_ke\": \"diajukan\",\n                \"oleh\": {\n                    \"id\": 4,\n                    \"nama\": \"Operator Dinas\",\n                    \"peran\": \"operator\"\n                },\n                \"catatan\": \"Permintaan diajukan.\",\n                \"waktu\": \"2026-12-10T18:19:08+07:00\"\n            },\n            {\n                \"id\": 55,\n                \"status_dari\": \"diajukan\",\n                \"status_ke\": \"diverifikasi\",\n                \"oleh\": {\n                    \"id\": 1,\n                    \"nama\": \"Administrator\",\n                    \"peran\": \"admin\"\n                },\n                \"catatan\": null,\n                \"waktu\": \"2026-12-10T18:19:08+07:00\"\n            }\n        ]\n    }\n}"
+                },
+                {
+                    "name": "422 - Perpindahan tidak sah",
+                    "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/permintaan/19/status",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "permintaan",
+                                "19",
+                                "status"
+                            ]
+                        },
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{token}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"status\": \"selesai\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "status": "Unprocessable Content",
+                    "code": 422,
+                    "_postman_previewlanguage": "json",
+                    "header": [
+                        {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ],
+                    "body": "{\n    \"success\": false,\n    \"message\": \"Data yang dikirim tidak valid.\",\n    \"errors\": {\n        \"status\": [\n            \"Perpindahan status dari 'diverifikasi' ke 'selesai' tidak diizinkan.\"\n        ]\n    }\n}"
+                },
+                {
+                    "name": "403 - Peran tidak berhak",
+                    "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/permintaan/19/status",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "permintaan",
+                                "19",
+                                "status"
+                            ]
+                        },
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{token}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"status\": \"disetujui\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "status": "Forbidden",
+                    "code": 403,
+                    "_postman_previewlanguage": "json",
+                    "header": [
+                        {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ],
+                    "body": "{\n    \"success\": false,\n    \"message\": \"Anda tidak berhak mengakses data ini.\"\n}"
+                }
+            ]
+        },
+        {
+            "name": "7. Logout",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/logout",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "logout"
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "description": "Mencabut hanya token yang sedang dipakai."
+            },
+            "response": [
+                {
+                    "name": "200 - Berhasil",
+                    "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/logout",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "logout"
+                            ]
+                        },
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{token}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "status": "OK",
+                    "code": 200,
+                    "_postman_previewlanguage": "json",
+                    "header": [
+                        {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ],
+                    "body": "{\n    \"success\": true,\n    \"message\": \"Berhasil keluar.\",\n    \"data\": null\n}"
+                },
+                {
+                    "name": "401 - Token sudah dicabut",
+                    "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/logout",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "logout"
+                            ]
+                        },
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{token}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "status": "Unauthorized",
+                    "code": 401,
+                    "_postman_previewlanguage": "json",
+                    "header": [
+                        {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ],
+                    "body": "{\n    \"success\": false,\n    \"message\": \"Token tidak ada, tidak valid, atau sudah kedaluwarsa.\"\n}"
+                }
+            ]
+        }
+    ]
+}

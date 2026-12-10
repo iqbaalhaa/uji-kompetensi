@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Middleware\CekPeran;
+use App\Http\Responses\ApiResponse;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -22,6 +24,12 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions) {
         // Pesan bawaan Gate berbahasa Inggris; ganti ke Bahasa Indonesia.
         $exceptions->map(fn (AuthorizationException $e) => $e->getMessage() === 'This action is unauthorized.'
-            ? new AuthorizationException('Anda tidak berhak melakukan tindakan ini.')
+            ? new AuthorizationException(request()->is('api/*')
+                ? 'Anda tidak berhak mengakses data ini.'
+                : 'Anda tidak berhak melakukan tindakan ini.')
             : $e);
+
+        $json = fn (Request $request) => $request->is('api/*') || $request->expectsJson();
+        $exceptions->shouldRenderJsonWhen(fn (Request $request) => $json($request));
+        $exceptions->render(fn (Throwable $e, Request $request) => $json($request) ? ApiResponse::dariException($e) : null);
     })->create();
