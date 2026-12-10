@@ -1,4 +1,4 @@
-{{-- Tabel data master: setiap table[data-tabel] diberi cari/urut/halaman; form[data-konfirmasi] diberi konfirmasi. --}}
+{{-- Tabel dengan cari/urut/halaman. table[data-tabel] diinisialisasi otomatis; tabel hasil fetch memakai buatTabel(). --}}
 @push('styles')
   <style>
     .datatable-top, .datatable-bottom { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; align-items: center; padding: .5rem 0; }
@@ -17,21 +17,21 @@
 @push('scripts')
   <script src="{{ asset('template/assets/js/plugins/simple-datatables.js') }}"></script>
   <script>
-    document.querySelectorAll('table[data-tabel]').forEach((tabel) => {
-      new simpleDatatables.DataTable(tabel, {
-        perPage: 10,
-        perPageSelect: [10, 25, 50],
-        columns: [{ select: tabel.tHead.rows[0].cells.length - 1, sortable: false, searchable: false }],
-        labels: {
-          placeholder: 'Cari...',
-          searchTitle: 'Cari di tabel',
-          perPage: 'baris per halaman',
-          noRows: 'Belum ada data.',
-          noResults: 'Tidak ada data yang cocok.',
-          info: 'Menampilkan {start}–{end} dari {rows} data',
-        },
-      });
+    // Kolom terakhir selalu kolom aksi: tidak diurutkan dan tidak dicari.
+    window.buatTabel = (tabel) => new simpleDatatables.DataTable(tabel, {
+      perPage: 10,
+      perPageSelect: [10, 25, 50],
+      columns: [{ select: tabel.tHead.rows[0].cells.length - 1, sortable: false, searchable: false }],
+      labels: {
+        placeholder: 'Cari...',
+        searchTitle: 'Cari di tabel',
+        perPage: 'baris per halaman',
+        noRows: 'Tidak ada data.',
+        noResults: 'Tidak ada data yang cocok.',
+        info: 'Menampilkan {start}–{end} dari {rows} data',
+      },
     });
+    document.querySelectorAll('table[data-tabel]').forEach(window.buatTabel);
 
     // Delegasi: baris tabel dirender ulang oleh pustaka, jadi listener tidak dipasang per form.
     document.addEventListener('submit', (e) => {

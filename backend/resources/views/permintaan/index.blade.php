@@ -13,8 +13,6 @@
             <option value="{{ $status }}">{{ ucfirst($status) }}</option>
           @endforeach
         </select>
-        <input type="search" id="cari" class="form-control form-control-sm w-auto"
-               placeholder="Cari nomor, judul, perangkat daerah" aria-label="Cari permintaan">
         @can('create', App\Models\Permintaan::class)
           <a href="{{ route('permintaan.create') }}" class="btn btn-primary btn-sm">
             <i class="ti ti-file-plus"></i> Ajukan Permintaan
@@ -23,37 +21,42 @@
       </div>
     </div>
     <div class="card-body">
-      <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0" id="tabel-permintaan">
-          <thead>
-            <tr>
-              <th>Nomor</th>
-              <th>Judul</th>
-              <th>Perangkat Daerah</th>
-              <th>Prioritas</th>
-              <th>Status</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
+      <div id="pesan-tabel" class="text-center text-muted" role="status"></div>
+      <div id="wadah-tabel"></div>
     </div>
   </div>
+
+  <template id="cetakan-tabel">
+    <table class="table table-hover align-middle mb-0" id="tabel-permintaan">
+      <thead>
+        <tr>
+          <th>Nomor</th>
+          <th>Judul</th>
+          <th>Perangkat Daerah</th>
+          <th>Prioritas</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </template>
+
+  @include('layouts.partials.tabel')
 @endsection
 
 @push('scripts')
-  {{-- shortcut: tabel dirender dengan fetch vanilla karena jQuery belum ada di proyek; ganti ke DataTables bila public/vendor sudah tersedia. --}}
   <script>
     (() => {
       const URL_DATA = @json(route('permintaan.data'));
       const WARNA_STATUS = { diajukan: 'secondary', diverifikasi: 'info', ditolak: 'danger', disetujui: 'primary', dikerjakan: 'warning', selesai: 'success' };
       const WARNA_PRIORITAS = { rendah: 'success', sedang: 'warning', tinggi: 'danger' };
 
-      const tbody = document.querySelector('#tabel-permintaan tbody');
+      const wadah = document.getElementById('wadah-tabel');
+      const areaPesan = document.getElementById('pesan-tabel');
+      const cetakan = document.getElementById('cetakan-tabel');
       const filter = document.getElementById('filter-status');
-      const cari = document.getElementById('cari');
-      let semua = [];
+      let tabelAktif = null;
 
       // Semua isi sel memakai textContent/append, sehingga data dari pengguna tidak dieksekusi sebagai HTML.
       const sel = (isi) => { const td = document.createElement('td'); td.append(isi ?? '-'); return td; };
@@ -64,24 +67,10 @@
         span.textContent = teks.charAt(0).toUpperCase() + teks.slice(1);
         return span;
       };
-      const pesan = (teks, kelas = 'text-muted') => {
-        const td = document.createElement('td');
-        td.colSpan = 6;
-        td.className = 'text-center ' + kelas;
-        td.textContent = teks;
-        const tr = document.createElement('tr');
-        tr.append(td);
-        tbody.replaceChildren(tr);
-      };
 
-      function tampilkan() {
-        const q = cari.value.trim().toLowerCase();
-        const baris = q
-          ? semua.filter(r => [r.nomor, r.judul, r.perangkat_daerah].join(' ').toLowerCase().includes(q))
-          : semua;
-        if (!baris.length) return pesan('Tidak ada data.');
-
-        tbody.replaceChildren(...baris.map(r => {
+      function tampilkan(data) {
+        const tabel = cetakan.content.firstElementChild.cloneNode(true);
+        tabel.tBodies[0].append(...data.map(r => {
           const detail = document.createElement('a');
           detail.href = r.url_detail;
           detail.className = 'btn btn-sm btn-light-primary';
@@ -95,23 +84,26 @@
           );
           return tr;
         }));
+        tabelAktif?.destroy();
+        wadah.replaceChildren(tabel);
+        tabelAktif = window.buatTabel(tabel);
       }
 
       async function muat() {
-        pesan('Memuat data...');
+        areaPesan.textContent = 'Memuat data...';
         try {
           const url = filter.value ? URL_DATA + '?status=' + encodeURIComponent(filter.value) : URL_DATA;
           const res = await fetch(url, { headers: { Accept: 'application/json' } });
           if (!res.ok) throw new Error(res.status);
-          semua = (await res.json()).data;
-          tampilkan();
+          tampilkan((await res.json()).data);
+          areaPesan.textContent = '';
         } catch (e) {
-          pesan('Gagal memuat data. Silakan muat ulang halaman.', 'text-danger');
+          wadah.replaceChildren();
+          areaPesan.textContent = 'Gagal memuat data. Silakan muat ulang halaman.';
         }
       }
 
       filter.addEventListener('change', muat);
-      cari.addEventListener('input', tampilkan);
       muat();
     })();
   </script>
